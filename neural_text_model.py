@@ -121,11 +121,12 @@ class CharacterNeuralGenerator:
         self.starts = [sentence[:self.context_size] for sentence in corpus
                        if len(sentence) >= self.context_size]
         for sentence in corpus:
-            token_ids = [self.char_to_id[ch] for ch in sentence if ch in self.char_to_id]
-            padded = [self.bos_id] * self.context_size + token_ids
+            input_ids = [self.input_to_id[ch] for ch in sentence if ch in self.char_to_id]
+            target_ids = [self.char_to_id[ch] for ch in sentence if ch in self.char_to_id]
+            padded = [self.bos_id] * self.context_size + input_ids
             for index in range(self.context_size, len(padded)):
                 context = padded[index - self.context_size:index]
-                target = padded[index]
+                target = target_ids[index - self.context_size]
                 examples.append((context, target))
         if not examples:
             raise ValueError("corpus has no usable training examples")
@@ -151,7 +152,7 @@ class CharacterNeuralGenerator:
             text = rng.choice(self.starts)
 
         recent = list(text[-self.context_size:])
-        context_ids = [self.char_to_id.get(ch, self.bos_id) for ch in recent]
+        context_ids = [self.input_to_id.get(ch, self.bos_id) for ch in recent]
         while len(context_ids) < self.context_size:
             context_ids.insert(0, self.bos_id)
 
@@ -160,7 +161,7 @@ class CharacterNeuralGenerator:
             next_id = self._sample(probabilities, rng)
             next_char = self.vocab[next_id]
             text += next_char
-            context_ids = context_ids[1:] + [self.char_to_id[next_char]]
+            context_ids = context_ids[1:] + [self.input_to_id[next_char]]
             if next_char in "。！？" and len(text) >= len(seed) + 8:
                 break
         return text
