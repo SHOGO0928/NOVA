@@ -1,43 +1,44 @@
-"""Train NOVA 0.2 to learn AND, OR, and XOR together."""
+"""Train NOVA 0.3 to classify a few simple Japanese text patterns."""
 
+import random
 from pathlib import Path
 
 from neural_network import NeuralNetwork
+from text_features import LABELS, TRAINING_DATA, VOCAB, encode_text
 
-# Each target contains [AND, OR, XOR] for the two inputs.
-DATA = [
-    ([0.0, 0.0], [0.0, 0.0, 0.0]),
-    ([0.0, 1.0], [0.0, 1.0, 1.0]),
-    ([1.0, 0.0], [0.0, 1.0, 1.0]),
-    ([1.0, 1.0], [1.0, 1.0, 0.0]),
-]
 MODEL_PATH = Path(__file__).parent / "data" / "model.json"
 
 
 def main() -> None:
-    network = NeuralNetwork(input_size=2, hidden_size=6, output_size=3)
-    epochs = 15_000
+    network = NeuralNetwork(input_size=len(VOCAB), hidden_size=12, output_size=len(LABELS))
+    epochs = 12_000
+    learning_rate = 0.5
+    rng = random.Random(7)
 
-    print("Training NOVA 0.2: AND, OR, XOR")
+    print("Training NOVA 0.3: simple Japanese text patterns")
+    print(f"Vocabulary: {len(VOCAB)} characters | Labels: {', '.join(LABELS)}")
+
     for epoch in range(1, epochs + 1):
+        examples = TRAINING_DATA[:]
+        rng.shuffle(examples)
         total_loss = 0.0
-        for inputs, targets in DATA:
-            total_loss += network.train_step(inputs, targets, learning_rate=0.8)
-        if epoch % 1_500 == 0:
-            print(f"Epoch {epoch:>5}/{epochs} | loss: {total_loss / len(DATA):.6f}")
+        for text, label_index in examples:
+            targets = [1.0 if i == label_index else 0.0 for i in range(len(LABELS))]
+            total_loss += network.train_step(encode_text(text), targets, learning_rate)
+        if epoch % 1_200 == 0:
+            print(f"Epoch {epoch:>5}/{epochs} | loss: {total_loss / len(examples):.6f}")
 
     network.save(MODEL_PATH)
     print(f"\nTraining complete. Model saved to: {MODEL_PATH}")
 
-    print("\nTest results (AND, OR, XOR):")
-    names = ["AND", "OR", "XOR"]
-    for inputs, targets in DATA:
-        predictions = network.predict(inputs)
-        values = []
-        for name, prediction, target in zip(names, predictions, targets):
-            answer = 1 if prediction >= 0.5 else 0
-            values.append(f"{name}={answer} ({prediction:.4f}, expected {int(target)})")
-        print(f"Input {int(inputs[0])}, {int(inputs[1])} -> " + " | ".join(values))
+    print("\nTraining example checks:")
+    for text, expected_index in TRAINING_DATA:
+        scores = network.predict(encode_text(text))
+        predicted_index = max(range(len(scores)), key=scores.__getitem__)
+        print(
+            f"{text} -> {LABELS[predicted_index]} "
+            f"(score {scores[predicted_index]:.4f}, expected {LABELS[expected_index]})"
+        )
 
 
 if __name__ == "__main__":
