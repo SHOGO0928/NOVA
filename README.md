@@ -287,3 +287,12 @@ The user ran the updated interactive generator and supplied four sample results:
 - `今日は` → `今日は少し疲れたかな？`
 
 These four examples show useful continuations for the tested prompts, including the previously unproductive `プログラミング` seed. This is a small user-provided sample, not a broad language-quality evaluation. The user subsequently ran `python -m unittest test_text_generator.py`; all 6 tests passed (`Ran 6 tests ... OK`).
+
+
+## NOVA 1.4 — Top-k sampling (implementation committed; user tests pending)
+
+- Added optional top-k sampling to the shared character generator. It keeps only the k highest-probability next-character choices and renormalizes them before sampling.
+- Added `main_generate_14.py`, which reuses the user-trained `data/model_1_3.json` weights and applies top-k=8 alongside the existing repetition penalties.
+- Added `test_neural_text_14.py` for top-k selection, normalization, validation, and generation.
+- No new training run is required for 1.4; it changes decoding/sampling, not the learned weights. Run `python -m unittest test_neural_text_14.py`, then `python main_generate_14.py`.
+- User verification is pending. Top-k narrows the sampling choices; it does not add grammar or semantic understanding.
