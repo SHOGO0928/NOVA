@@ -141,7 +141,22 @@ class CharacterNeuralGenerator:
             history.append(total_loss / len(examples))
         return history
 
-    def generate(self, seed="", max_chars=40, temperature=0.8, rng=None):
+    def _apply_repeat_penalty(self, probabilities, previous_char, repeat_penalty):
+        """Reduce the chance of immediately repeating the previous character."""
+        if not 0 < repeat_penalty <= 1:
+            raise ValueError("repeat_penalty must be greater than 0 and at most 1")
+        adjusted = list(probabilities)
+        previous_id = self.char_to_id.get(previous_char)
+        if previous_id is None or repeat_penalty == 1:
+            return adjusted
+        adjusted[previous_id] *= repeat_penalty
+        total = sum(adjusted)
+        if total <= 0:
+            return list(probabilities)
+        return [value / total for value in adjusted]
+
+    def generate(self, seed="", max_chars=40, temperature=0.8, rng=None,
+                 repeat_penalty=1.0):
         if max_chars <= 0:
             return ""
         rng = rng or random.Random()
@@ -158,6 +173,10 @@ class CharacterNeuralGenerator:
 
         for _ in range(max_chars):
             probabilities = self.predict_probs(context_ids, temperature)
+            if text and repeat_penalty != 1.0:
+                probabilities = self._apply_repeat_penalty(
+                    probabilities, text[-1], repeat_penalty
+                )
             next_id = self._sample(probabilities, rng)
             next_char = self.vocab[next_id]
             text += next_char
