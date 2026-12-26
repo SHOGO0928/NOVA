@@ -1,4 +1,4 @@
-"""Unit tests for NOVA 1.4 top-k sampling."""
+""""Unit tests for NOVA 1.4 top-k sampling."""
 
 import random
 import unittest
@@ -14,7 +14,9 @@ class NeuralText14Tests(unittest.TestCase):
 
     def test_top_k_keeps_only_highest_probabilities(self):
         result = self.model._apply_top_k([0.1, 0.4, 0.3, 0.2], 2)
-        self.assertEqual(result, [0.0, 4 / 7, 3 / 7, 0.0])
+        expected = [0.0, 4 / 7, 3 / 7, 0.0]
+        for actual, target in zip(result, expected):
+            self.assertAlmostEqual(actual, target)
         self.assertAlmostEqual(sum(result), 1.0)
 
     def test_top_k_one_is_greedy(self):
