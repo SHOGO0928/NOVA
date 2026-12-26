@@ -137,11 +137,11 @@ NOVA/
 NOVA is a learning project. Early versions are intentionally small and limited; each milestone must be tested before being marked complete.
 
 
-## NOVA 0.9 — Character Markov text-generation experiment (implementation added; testing pending)
+## NOVA 0.9 — Character Markov text-generation experiment (4 unit tests passed)
 
 - Added `text_generator.py`, a character-level Markov generator trained from a tiny built-in Japanese example corpus.
 - Added `main_generate_09.py` for interactive generation from an optional starting phrase.
-- Added `test_text_generator.py` for basic generation and length tests.
+- Added `test_text_generator.py` for basic generation and length tests. The user ran `python -m unittest test_text_generator.py`; all 4 tests passed.
 - This is a statistical next-character experiment, not a neural language model. It can produce awkward or meaningless combinations and does not understand prompts.
 
 Run in Codespaces:
