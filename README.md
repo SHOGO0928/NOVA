@@ -27,24 +27,28 @@ NOVA 0.4 adds a small fixed Japanese vocabulary and longest-match tokenizer. It 
 
 The first 0.4 model successfully classified tested single words. A mixed input such as `りんごねこ` exposed a limitation: the old runner selected only one category even when multiple category scores were high.
 
-## NOVA 0.4.1 — Multi-label word categories
+## NOVA 0.4.1 — Multi-label word categories (verified)
 
-Version 0.4.1 addresses that limitation:
-- Training examples include every single known word and every two-word combination.
-- Targets are multi-hot, so more than one category can be correct at once.
-- The runner displays every category whose score is at least 0.5.
-- The 0.4.1 model is saved separately as `data/model_0_4_1.json`; the earlier 0.4 model is not overwritten.
+Version 0.4.1 trains on all single known words and two-word combinations with multi-hot targets. The runner displays all categories whose scores are at least 0.5. The model is saved separately as `data/model_0_4_1.json`.
 
-Run the updated experiment in Codespaces:
+The user verified `りんご` → 食べ物, `ねこ` → 動物, `でんしゃ` → 乗り物, and `りんごねこ` → 食べ物+動物.
+
+## NOVA 0.5 — Short-text word-count experiment (implementation committed; tests pending)
+
+Version 0.5 extends the fixed-vocabulary experiment to short text containing up to three known words:
+- `sentence_features.py` converts text into a capped word-count vector (counts 0–3).
+- `train_sentences.py` trains on all 1-, 2-, and 3-word combinations with multi-label targets.
+- `main_sentences.py` classifies short text and displays all active categories.
+- The new model is saved as `data/model_0_5.json`, preserving earlier models.
+
+Run in Codespaces:
 
 ```bash
-python train_words.py
-python main_words.py
+python train_sentences.py
+python main_sentences.py
 ```
 
-Test `りんご`, `ねこ`, `でんしゃ`, and especially `りんごねこ`. The 0.4.1 code has been committed, but its new training and mixed-input results still need to be verified in Codespaces.
-
-The vocabulary and tokenizer remain deliberately small; NOVA does not yet understand arbitrary Japanese words or sentences.
+Try `りんごとねこ`, `ねことでんしゃ`, and `りんご、ねこ、でんしゃ`. The tokenizer ignores particles, punctuation, and word order; this is a bag-of-words-style experiment, not full sentence or grammar understanding. Training and inference still need user verification.
 
 ## Requirements
 
@@ -76,8 +80,8 @@ NOVA/
 - 0.2: Learn AND / OR / XOR.
 - 0.3: Classify a few Japanese character patterns.
 - 0.4: Add word-level features and word-category classification.
-- 0.4.1: Support multiple categories in short combinations of known words.
-- 0.5: Explore combining more word features in short text.
+- 0.4.1: Support multiple categories in short combinations of known words (verified).
+- 0.5: Classify short text using capped word-count features and up to three known words (testing pending).
 - 1.0: First small conversational-AI milestone, built through incremental experiments.
 - After 1.0: Add accounts, sign-in, and per-user conversation history.
 
