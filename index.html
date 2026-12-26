@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
-  <title>NOVA 0.1</title>
+  <title>NOVA 0.2</title>
   <style>
     :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
@@ -14,32 +14,39 @@
     .brand { font-size: 22px; font-weight: 750; letter-spacing: .08em; }
     .sub { color: #91a2ba; font-size: 12px; margin-top: 5px; }
     #chat { flex: 1; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px; }
-    .msg { max-width: 88%; padding: 13px 15px; border-radius: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+    .msg { max-width: 92%; padding: 13px 15px; border-radius: 16px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
     .bot { align-self: flex-start; background: #202e43; border-bottom-left-radius: 5px; }
     .user { align-self: flex-end; background: #2457a6; border-bottom-right-radius: 5px; }
     .composer { padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid #26354b; background: #101827; }
     form { display: flex; gap: 9px; }
-    input { min-width: 0; flex: 1; border: 1px solid #3a4c66; border-radius: 12px; padding: 13px 14px; background: #0b1220; color: white; font-size: 16px; }
+    input { min-width: 0; width: 50%; flex: 1; border: 1px solid #3a4c66; border-radius: 12px; padding: 13px 14px; background: #0b1220; color: white; font-size: 16px; }
     button { border: 0; border-radius: 12px; padding: 0 19px; background: #4b83e6; color: white; font-size: 15px; font-weight: 700; }
     button:disabled { opacity: .5; }
     .hint { color: #91a2ba; font-size: 12px; margin: 10px 2px 0; }
     .status { color: #91a2ba; font-size: 12px; margin-top: 8px; }
-    code { color: #a9c7ff; }
+    @media (max-width: 420px) {
+      form { gap: 6px; }
+      input { padding: 12px 9px; }
+      button { padding: 0 13px; }
+    }
   </style>
 </head>
 <body>
   <main class="app">
     <header>
       <div class="brand">✦ NOVA</div>
-      <div class="sub">VERSION 0.1 · FROM-SCRATCH NEURAL NETWORK</div>
+      <div class="sub">VERSION 0.2 · MULTI-OUTPUT NEURAL NETWORK</div>
     </header>
     <section id="chat" aria-live="polite">
-      <div class="msg bot">こんにちは！NOVA 0.1 だよ。<br>今は XOR の計算を学習しているよ。<br><br>0 と 1 の組み合わせを送ってみて！</div>
+      <div class="msg bot">こんにちは！NOVA 0.2 だよ。
+AND・OR・XOR の3つを同時に学習したよ。
+
+0 と 1 の組み合わせを入力してみて！</div>
     </section>
     <div class="composer">
       <form id="form">
-        <input id="first" inputmode="numeric" maxlength="1" placeholder="1つ目: 0 または 1" aria-label="1つ目の入力" required>
-        <input id="second" inputmode="numeric" maxlength="1" placeholder="2つ目: 0 または 1" aria-label="2つ目の入力" required>
+        <input id="first" inputmode="numeric" maxlength="1" placeholder="1つ目: 0 / 1" aria-label="1つ目の入力" required>
+        <input id="second" inputmode="numeric" maxlength="1" placeholder="2つ目: 0 / 1" aria-label="2つ目の入力" required>
         <button id="send" type="submit">送信</button>
       </form>
       <div class="hint">入力できるのは 0 または 1 です。</div>
@@ -54,6 +61,7 @@
     const send = document.getElementById('send');
     const status = document.getElementById('status');
     let model = null;
+    const names = ['AND', 'OR', 'XOR'];
 
     const sigmoid = value => 1 / (1 + Math.exp(-Math.max(-60, Math.min(60, value))));
 
@@ -61,12 +69,21 @@
       const hidden = [];
       for (let j = 0; j < model.hidden_size; j++) {
         let total = model.bias_hidden[j];
-        for (let i = 0; i < model.input_size; i++) total += inputs[i] * model.weights_input_hidden[i][j];
+        for (let i = 0; i < model.input_size; i++) {
+          total += inputs[i] * model.weights_input_hidden[i][j];
+        }
         hidden.push(sigmoid(total));
       }
-      let output = model.bias_output[0];
-      for (let j = 0; j < model.hidden_size; j++) output += hidden[j] * model.weights_hidden_output[j][0];
-      return sigmoid(output);
+
+      const outputs = [];
+      for (let k = 0; k < model.output_size; k++) {
+        let total = model.bias_output[k];
+        for (let j = 0; j < model.hidden_size; j++) {
+          total += hidden[j] * model.weights_hidden_output[j][k];
+        }
+        outputs.push(sigmoid(total));
+      }
+      return outputs;
     }
 
     function addMessage(text, who) {
@@ -78,9 +95,20 @@
     }
 
     fetch('./data/model.json')
-      .then(response => { if (!response.ok) throw new Error('model.json が見つかりません'); return response.json(); })
-      .then(data => { model = data; status.textContent = 'モデル読み込み完了 · READY'; send.disabled = false; })
-      .catch(error => { status.textContent = 'モデル未読み込み：先に python train.py を実行してください。'; send.disabled = true; });
+      .then(response => {
+        if (!response.ok) throw new Error('model.json が見つかりません');
+        return response.json();
+      })
+      .then(data => {
+        if (data.output_size !== 3) throw new Error('NOVA 0.2 model required');
+        model = data;
+        status.textContent = 'モデル読み込み完了 · READY';
+        send.disabled = false;
+      })
+      .catch(error => {
+        status.textContent = 'NOVA 0.2モデル未読み込み：Codespacesで python train.py を実行してね。';
+        send.disabled = true;
+      });
 
     send.disabled = true;
     form.addEventListener('submit', event => {
@@ -92,10 +120,15 @@
         return;
       }
       if (!model) return;
+
       addMessage(a + ' と ' + b, 'user');
-      const score = predict([Number(a), Number(b)]);
-      const answer = score >= 0.5 ? 1 : 0;
-      addMessage('計算結果は ' + answer + ' だよ！\nNOVA output: ' + score.toFixed(4), 'bot');
+      const scores = predict([Number(a), Number(b)]);
+      const lines = names.map((name, index) => {
+        const score = scores[index];
+        const answer = score >= 0.5 ? 1 : 0;
+        return name + ': ' + answer + '  (score ' + score.toFixed(4) + ')';
+      });
+      addMessage('NOVAの計算結果！\n' + lines.join('\n'), 'bot');
       first.value = '';
       second.value = '';
       first.focus();
