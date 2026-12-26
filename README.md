@@ -63,7 +63,7 @@ python train_phrases.py
 python main_phrases.py
 ```
 
-## NOVA 0.7 — Response selection prototype (implementation added; testing pending)
+## NOVA 0.7 — Response selection prototype (3/3 user tests passed)
 
 - `main_chat.py` loads the existing NOVA 0.3 character-pattern model.
 - It predicts one of three intent-like categories: あいさつ, 感謝, or 別れ.
@@ -76,7 +76,7 @@ Run in Codespaces:
 python main_chat.py
 ```
 
-Try `こんにちは`, `ありがとう`, and `さようなら`.
+Try `こんにちは`, `ありがとう`, and `さようなら`. The user confirmed all three categories and selected replies worked in the CLI (3/3 prepared tests).
 
 ## Requirements
 
@@ -110,7 +110,7 @@ NOVA/
 - 0.4: Add word-level features and word-category classification.
 - 0.4.1: Support multiple categories in short combinations of known words (verified).
 - 0.5: Classify short text using capped word-count features and up to three known words (verified).\n- 0.6: Experiment with simple Japanese phrase patterns using known nouns, selected verbs, and particles (six prepared tests passed).
-- 0.7: Select a prepared reply using the 0.3 text-pattern classifier (implementation added; testing pending).
+- 0.7: Select a prepared reply using the 0.3 text-pattern classifier (three prepared user tests passed).
 - 1.0: First small conversational-AI milestone, built through incremental experiments.
 - After 1.0: Add accounts, sign-in, and per-user conversation history.
 
