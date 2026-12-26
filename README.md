@@ -78,6 +78,24 @@ python main_chat.py
 
 Try `こんにちは`, `ありがとう`, and `さようなら`. The user confirmed all three categories and selected replies worked in the CLI (3/3 prepared tests).
 
+## NOVA 0.8 — Context-aware conversation prototype (user testing pending)
+
+- Added `main_chat_08.py`, which keeps the latest 10 user/NOVA exchanges in memory during one run.
+- After a greeting, it can respond to a follow-up such as `元気？`, then understand a simple answer such as `元気だよ` using the current conversation state.
+- Added `/history` to display the current session and `/reset` to clear it.
+- Added `test_chat_08.py` with basic tests for follow-up context, history limits, and reset behavior.
+- The program uses the existing NOVA 0.3 classifier for the known greeting / gratitude / farewell categories. Context-specific follow-ups use small explicit rules.
+- Session history is temporary and is lost when the program exits. This version does not yet save conversations to files or accounts.
+
+Run in Codespaces:
+
+```bash
+git pull --rebase origin main
+python main_chat_08.py
+```
+
+Try `こんにちは` → `元気？` → `元気だよ`, then enter `/history`. Run the basic tests with `python -m unittest test_chat_08.py`.
+
 ## Requirements
 
 - Python 3.10 or newer
@@ -109,8 +127,10 @@ NOVA/
 - 0.3: Classify a few Japanese character patterns.
 - 0.4: Add word-level features and word-category classification.
 - 0.4.1: Support multiple categories in short combinations of known words (verified).
-- 0.5: Classify short text using capped word-count features and up to three known words (verified).\n- 0.6: Experiment with simple Japanese phrase patterns using known nouns, selected verbs, and particles (six prepared tests passed).
+- 0.5: Classify short text using capped word-count features and up to three known words (verified).
+- 0.6: Experiment with simple Japanese phrase patterns using known nouns, selected verbs, and particles (six prepared tests passed).
 - 0.7: Select a prepared reply using the 0.3 text-pattern classifier (three prepared user tests passed).
+- 0.8: Use short in-session context for a simple follow-up conversation (implementation added; testing pending).
 - 1.0: First small conversational-AI milestone, built through incremental experiments.
 - After 1.0: Add accounts, sign-in, and per-user conversation history.
 
