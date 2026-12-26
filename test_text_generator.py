@@ -28,12 +28,12 @@ class GeneratorTests(unittest.TestCase):
 
     def test_backoff_uses_shorter_known_context(self):
         generator = CharacterMarkovGenerator(
-            corpus=["abcX", "bcY"],
+            corpus=["abcX", "qxyY"],
             order=3,
             rng=random.Random(5),
         )
-        result = generator.generate("zzbc", max_chars=1)
-        self.assertEqual(result, "zzbcY")
+        result = generator.generate("zzxy", max_chars=1)
+        self.assertEqual(result, "zzxyY")
 
     def test_programming_seed_has_a_continuation(self):
         generator = CharacterMarkovGenerator(rng=random.Random(6))
