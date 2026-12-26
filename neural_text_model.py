@@ -183,8 +183,25 @@ class CharacterNeuralGenerator:
             return list(probabilities)
         return [value / total for value in adjusted]
 
+    def _apply_top_k(self, probabilities, top_k):
+        """Keep only the top-k next-character choices and renormalize."""
+        if not isinstance(top_k, int) or isinstance(top_k, bool) or top_k < 1:
+            raise ValueError("top_k must be a positive integer")
+        if top_k >= len(probabilities):
+            return list(probabilities)
+        keep = set(sorted(range(len(probabilities)),
+                          key=lambda index: probabilities[index],
+                          reverse=True)[:top_k])
+        adjusted = [value if index in keep else 0.0
+                    for index, value in enumerate(probabilities)]
+        total = sum(adjusted)
+        if total <= 0:
+            return list(probabilities)
+        return [value / total for value in adjusted]
+
     def generate(self, seed="", max_chars=40, temperature=0.8, rng=None,
-                 repeat_penalty=1.0, ngram_repeat_penalty=1.0, ngram_size=3):
+                 repeat_penalty=1.0, ngram_repeat_penalty=1.0, ngram_size=3,
+                 top_k=None):
         if max_chars <= 0:
             return ""
         rng = rng or random.Random()
@@ -209,6 +226,8 @@ class CharacterNeuralGenerator:
                 probabilities = self._apply_ngram_repeat_penalty(
                     probabilities, text, ngram_size, ngram_repeat_penalty
                 )
+            if top_k is not None:
+                probabilities = self._apply_top_k(probabilities, top_k)
             next_id = self._sample(probabilities, rng)
             next_char = self.vocab[next_id]
             text += next_char
