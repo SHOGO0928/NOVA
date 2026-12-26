@@ -1,10 +1,11 @@
-"""Run the trained NOVA 0.1 XOR model."""
+"""Run the trained NOVA 0.2 logic model."""
 
 from pathlib import Path
 
 from neural_network import NeuralNetwork
 
 MODEL_PATH = Path(__file__).parent / "data" / "model.json"
+LOGIC_NAMES = ["AND", "OR", "XOR"]
 
 
 def main() -> None:
@@ -14,7 +15,12 @@ def main() -> None:
         return
 
     network = NeuralNetwork.load(MODEL_PATH)
-    print("NOVA 0.1 — tiny from-scratch neural network")
+    if network.output_size != len(LOGIC_NAMES):
+        print("This model is from an older NOVA version.")
+        print("Run: python train.py")
+        return
+
+    print("NOVA 0.2 — AND / OR / XOR neural network")
     print("Enter two binary inputs (0 or 1). Type q to quit.")
 
     while True:
@@ -29,9 +35,11 @@ def main() -> None:
             print("Please enter only 0 or 1.")
             continue
 
-        result = network.predict([float(first), float(second)])[0]
-        answer = 1 if result >= 0.5 else 0
-        print(f"NOVA output: {result:.4f} -> {answer}")
+        predictions = network.predict([float(first), float(second)])
+        print(f"Input: {first}, {second}")
+        for name, score in zip(LOGIC_NAMES, predictions):
+            answer = 1 if score >= 0.5 else 0
+            print(f"{name}: {answer} (confidence score: {score:.4f})")
 
     print("NOVA session ended.")
 
