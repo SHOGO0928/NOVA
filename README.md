@@ -185,7 +185,7 @@ python -m unittest test_text_generator.py
 python main_generate_09.py
 ```
 
-Runtime verification is pending.
+User ran `python -m unittest test_text_generator.py`; all 6 tests passed (`Ran 6 tests ... OK`).
 
 
 ### NOVA 0.9.2 — Interactive generation samples checked
@@ -196,4 +196,4 @@ The user ran the updated interactive generator and supplied four sample results:
 - `プログラミング` → `プログラミングは試しながら覚えるといいね。`
 - `今日は` → `今日は少し疲れたかな？`
 
-These four examples show useful continuations for the tested prompts, including the previously unproductive `プログラミング` seed. This is a small user-provided sample, not a broad language-quality evaluation. The formal unit-test run has not yet been reported.
+These four examples show useful continuations for the tested prompts, including the previously unproductive `プログラミング` seed. This is a small user-provided sample, not a broad language-quality evaluation. The user subsequently ran `python -m unittest test_text_generator.py`; all 6 tests passed (`Ran 6 tests ... OK`).
