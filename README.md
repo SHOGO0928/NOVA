@@ -1,4 +1,24 @@
-## NOVA 1.1 — Expanded-context neural generator (implementation committed; runtime tests pending)
+## NOVA 1.2 — Immediate-repeat-aware generation (implementation committed; user tests pending)
+
+- Added an optional immediate-character repeat penalty to the shared neural generator. It reduces the probability of generating the exact same character twice in a row and renormalizes the probability distribution.
+- Existing NOVA 1.0 and 1.1 generation behavior remains unchanged by default because the new parameter defaults to 1.0 (no penalty).
+- Added `train_text_12.py` using the 100-sentence corpus, a four-character context, 32 hidden units, and 25 epochs. It saves separately to `data/model_1_2.json`.
+- Added `main_generate_12.py` with a repeat penalty of 0.5 and `test_neural_text_12.py` for penalty, validation, training, save/load, and generation checks.
+- Run: `python -m unittest test_neural_text_12.py`, then `python train_text_12.py`, then `python main_generate_12.py`.
+- User-side tests and training are pending. The repeat penalty only discourages immediate identical-character repeats; it does not fix grammar or add semantic understanding.
+
+## NOVA 1.1 — Expanded-context neural generator (runtime verification completed, 2026-12-26)
+
+- User ran `python -m unittest test_neural_text_11.py`; all 3 tests passed (`Ran 3 tests in 0.005s`, `OK`).
+- Training completed on 100 sentences with a 290-character vocabulary, four-character context, 24 hidden units, and 20 epochs.
+- Loss decreased from 4.9651 (epoch 1) to 0.6675 (epoch 20); model saved to `data/model_1_1.json`.
+- User tested `main_generate_11.py` with four starting phrases:
+  - `こんに` → `こんにちは！今日も一日おつかれさい。`
+  - `ねこ` → `ねこはとてもかわいいね。`
+  - `今日は` → `今日は昨日より少し先まで進められた。`
+  - `プログラミング` → `プログラミングは試しながら善えると安そかね。`
+- Several samples were readable, while the programming sample contained character errors. These examples confirm interactive generation, not general Japanese understanding or consistently natural output.
+
 
 - Added `neural_text_corpus.py` with 40 additional Japanese training sentences, extending the existing 60-sentence corpus to 100 sentences.
 - Added `train_text_11.py` using the existing neural network with a four-character context, 24 hidden units, and 20 training epochs. The model is saved separately as `data/model_1_1.json`; NOVA 1.0 remains unchanged.
