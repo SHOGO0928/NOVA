@@ -156,3 +156,12 @@ Run tests:
 ```bash
 python -m unittest test_text_generator.py
 ```
+
+
+## NOVA 0.9.1 — Expanded Japanese Markov corpus (runtime testing pending)
+
+- Expanded the built-in Japanese sample corpus in `text_generator.py` from 15 to 50 short sentences.
+- Added examples covering greetings, daily life, school, programming, animals, food, seasons, and learning.
+- The character-level Markov algorithm is unchanged. More examples may broaden local character transitions, but do not give NOVA semantic understanding.
+- Implementation commit: `0ebe3ed`.
+- Runtime generation and regression tests for 0.9.1 are pending.
