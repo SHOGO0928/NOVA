@@ -18,7 +18,7 @@ python train_text_10.py
 python main_generate_10.py
 ```
 
-The model is intentionally tiny and trained on a small corpus. It may produce repetitive or incoherent text and does not have general language understanding. Runtime tests and training results are pending.
+A follow-up correction aligned character IDs between the input embeddings and output targets (model commit `0edaea6`, test update `63ddd4e`). The model is intentionally tiny and trained on a small corpus. It may produce repetitive or incoherent text and does not have general language understanding. Runtime tests and training results are pending.
 
 
 ### NOVA 0.9.2 — Unit tests and interactive samples verified
