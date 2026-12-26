@@ -78,7 +78,7 @@ python main_chat.py
 
 Try `こんにちは`, `ありがとう`, and `さようなら`. The user confirmed all three categories and selected replies worked in the CLI (3/3 prepared tests).
 
-## NOVA 0.8 — Context-aware conversation prototype (user testing pending)
+## NOVA 0.8 — Context-aware conversation prototype (conversation flow user-tested)
 
 - Added `main_chat_08.py`, which keeps the latest 10 user/NOVA exchanges in memory during one run.
 - After a greeting, it can respond to a follow-up such as `元気？`, then understand a simple answer such as `元気だよ` using the current conversation state.
@@ -135,3 +135,24 @@ NOVA/
 - After 1.0: Add accounts, sign-in, and per-user conversation history.
 
 NOVA is a learning project. Early versions are intentionally small and limited; each milestone must be tested before being marked complete.
+
+
+## NOVA 0.9 — Character Markov text-generation experiment (implementation added; testing pending)
+
+- Added `text_generator.py`, a character-level Markov generator trained from a tiny built-in Japanese example corpus.
+- Added `main_generate_09.py` for interactive generation from an optional starting phrase.
+- Added `test_text_generator.py` for basic generation and length tests.
+- This is a statistical next-character experiment, not a neural language model. It can produce awkward or meaningless combinations and does not understand prompts.
+
+Run in Codespaces:
+
+```bash
+git pull --rebase origin main
+python main_generate_09.py
+```
+
+Run tests:
+
+```bash
+python -m unittest test_text_generator.py
+```
