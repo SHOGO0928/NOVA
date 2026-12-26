@@ -1,5 +1,26 @@
 
 
+## NOVA 1.0 — First character-level neural text generator (implementation added; runtime verification pending)
+
+NOVA 1.0 introduces a small neural network that predicts the next character from the previous two characters. It is separate from the Markov generator in 0.9.x.
+
+- `neural_text_model.py`: one-hidden-layer network with tanh hidden activations and softmax next-character probabilities; training uses backpropagation and cross-entropy loss.
+- `train_text_10.py`: trains on the small Japanese example corpus already used by NOVA 0.9.x and saves `data/model_1_0.json`.
+- `main_generate_10.py`: interactive generation from a starting phrase.
+- `test_neural_text_10.py`: checks probability normalization, a training update, save/load consistency, and seed-preserving generation.
+
+Run in Codespaces:
+
+```bash
+git pull --rebase origin main
+python -m unittest test_neural_text_10.py
+python train_text_10.py
+python main_generate_10.py
+```
+
+The model is intentionally tiny and trained on a small corpus. It may produce repetitive or incoherent text and does not have general language understanding. Runtime tests and training results are pending.
+
+
 ### NOVA 0.9.2 — Unit tests and interactive samples verified
 
 - User ran `python -m unittest test_text_generator.py`; all 6 tests passed (`Ran 6 tests ... OK`).
