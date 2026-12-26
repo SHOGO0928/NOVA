@@ -1,6 +1,6 @@
+## NOVA 1.0 — Verification completed (2026-12-26)\n\n- All 4 tests in `test_neural_text_10.py` passed (`Ran 4 tests in 0.002s`, `OK`).\n- Training completed on 60 sentences with a 214-character vocabulary for 25 epochs. Loss decreased from 4.9045 to 0.8463.\n- Saved model: `data/model_1_0.json`.\n- Interactive generation produced sample continuations for `こんにちは`, `ねこ`, and `今日は`; some output was natural while other parts were awkward or incoherent.\n- This verifies a small neural character-generation experiment only; it does not establish general language understanding.\n\n
 
-
-## NOVA 1.0 — First character-level neural text generator (implementation added; runtime verification pending)
+## NOVA 1.0 — First character-level neural text generator (unit tests, training, and sample generation verified)
 
 NOVA 1.0 introduces a small neural network that predicts the next character from the previous two characters. It is separate from the Markov generator in 0.9.x.
 
@@ -18,7 +18,7 @@ python train_text_10.py
 python main_generate_10.py
 ```
 
-A follow-up correction aligned character IDs between the input embeddings and output targets (model commit `0edaea6`, test update `63ddd4e`). The model is intentionally tiny and trained on a small corpus. It may produce repetitive or incoherent text and does not have general language understanding. Runtime tests and training results are pending.
+A follow-up correction aligned character IDs between the input embeddings and output targets (model commit `0edaea6`, test update `63ddd4e`). The model is intentionally tiny and trained on a small corpus. It may produce repetitive or incoherent text and does not have general language understanding. User verification: `python -m unittest test_neural_text_10.py` passed all 4 tests (`Ran 4 tests in 0.002s`, `OK`). Training on 60 sentences and a 214-character vocabulary completed for 25 epochs; loss decreased from 4.9045 to 0.8463 and the model was saved to `data/model_1_0.json`. Interactive samples: `こんにちは` → `こんにちは元気に出発しよう。`; `ねこ` → `ねこが窓の外を眺めていことを心その調子で進めるといい天気だよ。`; `今日は` → `今日はどんなことを勉強したよ。` These are a few sample outputs, not proof of general language understanding.
 
 
 ### NOVA 0.9.2 — Unit tests and interactive samples verified
