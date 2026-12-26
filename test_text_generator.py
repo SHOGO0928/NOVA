@@ -1,4 +1,4 @@
-"""Unit tests for NOVA 0.9's character Markov generator."""
+"""Unit tests for NOVA 0.9.2's variable-order Markov generator."""
 
 import random
 import unittest
@@ -20,11 +20,25 @@ class GeneratorTests(unittest.TestCase):
     def test_empty_seed_uses_a_corpus_start(self):
         generator = CharacterMarkovGenerator(rng=random.Random(3))
         result = generator.generate(max_chars=10)
-        self.assertGreaterEqual(len(result), 2)
+        self.assertGreaterEqual(len(result), 3)
 
     def test_non_positive_limit_returns_empty(self):
         generator = CharacterMarkovGenerator(rng=random.Random(4))
         self.assertEqual(generator.generate("こんにちは", max_chars=0), "")
+
+    def test_backoff_uses_shorter_known_context(self):
+        generator = CharacterMarkovGenerator(
+            corpus=["abcX", "bcY"],
+            order=3,
+            rng=random.Random(5),
+        )
+        result = generator.generate("zzbc", max_chars=1)
+        self.assertEqual(result, "zzbcY")
+
+    def test_programming_seed_has_a_continuation(self):
+        generator = CharacterMarkovGenerator(rng=random.Random(6))
+        result = generator.generate("プログラミング", max_chars=12)
+        self.assertGreater(len(result), len("プログラミング"))
 
 
 if __name__ == "__main__":
