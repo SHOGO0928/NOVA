@@ -1,4 +1,4 @@
-""""Unit tests for NOVA 1.4 top-k sampling."""
+"""Unit tests for NOVA 1.4 top-k sampling."""
 
 import random
 import unittest
