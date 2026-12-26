@@ -165,3 +165,24 @@ python -m unittest test_text_generator.py
 - The character-level Markov algorithm is unchanged. More examples may broaden local character transitions, but do not give NOVA semantic understanding.
 - Implementation commit: `0ebe3ed`.
 - Runtime generation and regression tests for 0.9.1 are pending.
+
+
+## NOVA 0.9.2 — Variable-order Markov generation (implementation committed; runtime tests pending)
+
+- Updated `text_generator.py` to learn transitions for context lengths from 1 to 3 characters.
+- Generation now tries the longest matching context and backs off to shorter known contexts when a longer one has no continuation.
+- Expanded the sample corpus with additional programming, school, and everyday Japanese sentences, including examples beginning with `プログラミング`.
+- Updated `main_generate_09.py` to display the 0.9.2 version.
+- Expanded `test_text_generator.py` with checks for shorter-context fallback and a programming-related starting phrase.
+- This remains a small character-level Markov experiment. Context backoff can reduce abrupt stopping, but it does not understand meaning or guarantee natural sentences.
+- Source commits: `31bf683` (generator), `71fd28a` (runner), `be29def` (tests), followed by a test-fixture correction.
+
+Run in Codespaces:
+
+```bash
+git pull --rebase origin main
+python -m unittest test_text_generator.py
+python main_generate_09.py
+```
+
+Runtime verification is pending.
