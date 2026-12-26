@@ -155,8 +155,36 @@ class CharacterNeuralGenerator:
             return list(probabilities)
         return [value / total for value in adjusted]
 
+    def _apply_ngram_repeat_penalty(self, probabilities, text, ngram_size=3,
+                                    repeat_penalty=1.0):
+        """Discourage a character that would repeat an earlier n-gram."""
+        if ngram_size < 2:
+            raise ValueError("ngram_size must be at least 2")
+        if not 0 < repeat_penalty <= 1:
+            raise ValueError("ngram repeat_penalty must be greater than 0 and at most 1")
+        if repeat_penalty == 1.0 or len(text) < ngram_size - 1:
+            return list(probabilities)
+
+        prefix = text[-(ngram_size - 1):]
+        repeated_ids = set()
+        last_start = len(text) - ngram_size
+        for start in range(max(0, last_start + 1)):
+            if text[start:start + ngram_size - 1] == prefix:
+                next_char = text[start + ngram_size - 1]
+                next_id = self.char_to_id.get(next_char)
+                if next_id is not None:
+                    repeated_ids.add(next_id)
+
+        adjusted = list(probabilities)
+        for token_id in repeated_ids:
+            adjusted[token_id] *= repeat_penalty
+        total = sum(adjusted)
+        if total <= 0:
+            return list(probabilities)
+        return [value / total for value in adjusted]
+
     def generate(self, seed="", max_chars=40, temperature=0.8, rng=None,
-                 repeat_penalty=1.0):
+                 repeat_penalty=1.0, ngram_repeat_penalty=1.0, ngram_size=3):
         if max_chars <= 0:
             return ""
         rng = rng or random.Random()
@@ -176,6 +204,10 @@ class CharacterNeuralGenerator:
             if text and repeat_penalty != 1.0:
                 probabilities = self._apply_repeat_penalty(
                     probabilities, text[-1], repeat_penalty
+                )
+            if text and ngram_repeat_penalty != 1.0:
+                probabilities = self._apply_ngram_repeat_penalty(
+                    probabilities, text, ngram_size, ngram_repeat_penalty
                 )
             next_id = self._sample(probabilities, rng)
             next_char = self.vocab[next_id]
