@@ -8,16 +8,16 @@ It uses a small neural network implemented with **plain Python**:
 - no machine-learning frameworks
 - forward propagation, backpropagation, and gradient descent implemented in this repository
 
-## NOVA 0.2
+## NOVA 0.3
 
-NOVA 0.2 learns three Boolean logic operations at the same time:
-- AND
-- OR
-- XOR
+NOVA 0.3 is a small Japanese text-pattern classification experiment.
 
-The network has two inputs, a hidden layer, and three output neurons. Each output neuron learns one logic operation.
+It learns to classify short phrases into three groups:
+- あいさつ
+- 感謝
+- 別れ
 
-This is a learning experiment, not yet a conversational language model.
+The text is encoded as a fixed character-presence vector, then processed by the same from-scratch neural network. This is not general language understanding or a conversational language model; it is a first step toward text processing.
 
 ## Requirements
 
@@ -31,7 +31,7 @@ python train.py
 python main.py
 ```
 
-Training writes the learned parameters to `data/model.json`. Run training again whenever you want to create a fresh model.
+Training writes the NOVA 0.3 parameters to `data/model.json`. The previous 0.2 model is preserved as `data/model_0_2.json`.
 
 ## Project structure
 
@@ -39,10 +39,12 @@ Training writes the learned parameters to `data/model.json`. Run training again 
 NOVA/
 ├── data/
 │   ├── .gitkeep
-│   └── model.json
+│   ├── model.json
+│   └── model_0_2.json
 ├── index.html
 ├── main.py
 ├── neural_network.py
+├── text_features.py
 └── train.py
 ```
 
