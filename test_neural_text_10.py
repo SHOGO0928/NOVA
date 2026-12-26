@@ -35,7 +35,7 @@ class NeuralTextGeneratorTests(unittest.TestCase):
 
     def test_save_and_load_preserves_predictions(self):
         model = self.make_model()
-        context = [model.bos_id, model.char_to_id["あ"]]
+        context = [model.bos_id, model.input_to_id["あ"]]
         before = model.predict_probs(context)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "model.json"
