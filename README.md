@@ -1,3 +1,11 @@
+
+
+### NOVA 0.9.2 — Unit tests and interactive samples verified
+
+- User ran `python -m unittest test_text_generator.py`; all 6 tests passed (`Ran 6 tests ... OK`).
+- User also checked four interactive prompts: `ねこ`, `学校`, `プログラミング`, and `今日は`. All four produced readable continuations in the supplied sample run.
+- The programming prompt now continues rather than returning only the input.
+- These are six automated tests and four qualitative samples; they do not establish general language understanding. NOVA remains a small character-level variable-order Markov generator.
 # NOVA
 
 **NOVA** is an experimental, from-scratch AI project.
