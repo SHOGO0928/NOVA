@@ -186,3 +186,14 @@ python main_generate_09.py
 ```
 
 Runtime verification is pending.
+
+
+### NOVA 0.9.2 — Interactive generation samples checked
+
+The user ran the updated interactive generator and supplied four sample results:
+- `ねこ` → `ねこが窓の外を眺めていたの？`
+- `学校` → `学校で勉強したよ。また明日話そうね！`
+- `プログラミング` → `プログラミングは試しながら覚えるといいね。`
+- `今日は` → `今日は少し疲れたかな？`
+
+These four examples show useful continuations for the tested prompts, including the previously unproductive `プログラミング` seed. This is a small user-provided sample, not a broad language-quality evaluation. The formal unit-test run has not yet been reported.
