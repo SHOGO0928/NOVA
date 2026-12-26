@@ -5,7 +5,7 @@ from pathlib import Path
 from neural_network import NeuralNetwork
 from word_features import LABELS, VOCAB, encode_words, has_known_word, tokenize_words
 
-MODEL_PATH = Path(__file__).parent / "data" / "model_0_4_1.json
+MODEL_PATH = Path(__file__).parent / "data" / "model_0_4_1.json"
 THRESHOLD = 0.5
 
 
