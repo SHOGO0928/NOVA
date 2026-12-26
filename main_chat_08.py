@@ -92,7 +92,7 @@ class Conversation:
         for item in self.history:
             lines.append(f"You: {item['user']}")
             lines.append(f"NOVA: {item['nova']}")
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     def reset(self):
         self.history.clear()
@@ -116,7 +116,7 @@ def main():
     print("Commands: /history (show this session), /reset (clear session), q (quit)")
 
     while True:
-        user_text = input("\\nYou: ").strip()
+        user_text = input("\nYou: ").strip()
         if user_text.lower() == "q":
             break
         if user_text == "/history":
