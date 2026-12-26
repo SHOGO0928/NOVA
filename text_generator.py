@@ -1,8 +1,10 @@
-"""NOVA 0.9 — a tiny character-level Markov text-generation experiment.
+"""NOVA 0.9.2 — variable-order character Markov text generation.
 
-This is a statistical baseline, separate from NOVA's neural-network classifier.
-It learns which character can follow a two-character context in a small corpus.
-It does not understand meaning.
+The generator learns character transitions for context lengths from 1 to
+`order`. At generation time it uses the longest context with a known
+continuation, then backs off to shorter contexts when necessary.
+
+This is a statistical text-generation experiment, not semantic understanding.
 """
 
 import random
@@ -59,13 +61,23 @@ CORPUS = [
     "今日は少し疲れたから早めに休もう。",
     "焦らず自分のペースで進めばいいよ。",
     "次はどんなことに挑戦しようかな？",
+    "プログラミングを少しずつ学んでいこう。",
+    "プログラミングは試しながら覚えるといいね。",
+    "コードの間違いを見つけて直してみよう。",
+    "今日は新しいプログラムを作ってみたよ。",
+    "学校で友達と新しいことを勉強した。",
+    "ねこが窓の外を眺めていた。",
+    "今日はゆっくり休んで、明日また挑戦しよう。",
+    "文章を何度も読んで、自然な表現を考えよう。",
+    "小さなプログラムから作ってみよう。",
+    "わからない部分を一つずつ確認しよう。",
 ]
 
 
 class CharacterMarkovGenerator:
-    """Generate text by sampling characters learned from a small corpus."""
+    """Generate text by sampling learned character transitions."""
 
-    def __init__(self, corpus=None, order=2, rng=None):
+    def __init__(self, corpus=None, order=3, rng=None):
         if order < 1:
             raise ValueError("order must be at least 1")
         self.order = order
@@ -81,12 +93,25 @@ class CharacterMarkovGenerator:
             if len(sentence) <= self.order:
                 continue
             self.starts.append(sentence[: self.order])
-            for index in range(len(sentence) - self.order):
-                context = sentence[index : index + self.order]
-                next_char = sentence[index + self.order]
-                self.transitions[context].append(next_char)
+            for index in range(len(sentence)):
+                next_index = index + 1
+                if next_index >= len(sentence):
+                    continue
+                next_char = sentence[next_index]
+                for size in range(1, min(self.order, index + 1) + 1):
+                    context = sentence[index - size + 1 : index + 1]
+                    self.transitions[context].append(next_char)
         if not self.transitions:
             raise ValueError("corpus must contain text longer than the model order")
+
+    def _next_choices(self, text):
+        max_size = min(self.order, len(text))
+        for size in range(max_size, 0, -1):
+            context = text[-size:]
+            choices = self.transitions.get(context)
+            if choices:
+                return choices
+        return None
 
     def generate(self, seed="", max_chars=40):
         if max_chars <= 0:
@@ -96,14 +121,11 @@ class CharacterMarkovGenerator:
             text = self.rng.choice(self.starts)
 
         for _ in range(max_chars):
-            context = text[-self.order :]
-            choices = self.transitions.get(context)
-            if not choices and self.order > 1:
-                choices = self.transitions.get(context[-1:])
+            choices = self._next_choices(text)
             if not choices:
                 break
             next_char = self.rng.choice(choices)
             text += next_char
-            if next_char in "。！？" and len(text) >= self.order + 8:
+            if next_char in "。！？" and len(text) >= len(seed) + 8:
                 break
         return text
