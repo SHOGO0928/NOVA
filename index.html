@@ -87,7 +87,7 @@
       el.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
 
-    fetch('./data/model.json')
+    fetch('./data/model.json?v=0.3.1', { cache: 'no-store' })
       .then(response => {
         if (!response.ok) throw new Error('model.json not found');
         return response.json();
@@ -100,8 +100,9 @@
         status.textContent = 'モデル読み込み完了 · READY';
         send.disabled = false;
       })
-      .catch(() => {
-        status.textContent = 'NOVA 0.3モデル未読み込み：Codespacesで python train.py を実行してね。';
+      .catch(error => {
+        status.textContent = 'モデル読み込みエラー：' + error.message;
+        console.error('NOVA model loading failed:', error);
       });
 
     form.addEventListener('submit', event => {
