@@ -23,7 +23,7 @@ class NeuralTextGeneratorTests(unittest.TestCase):
 
     def test_training_step_reduces_repeated_example_loss(self):
         model = self.make_model()
-        context = [model.bos_id, model.char_to_id["あ"]]
+        context = [model.bos_id, model.input_to_id["あ"]]
         target = model.char_to_id["い"]
         before = model.train_step(context, target)
         for _ in range(20):
