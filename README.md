@@ -33,7 +33,7 @@ Version 0.4.1 trains on all single known words and two-word combinations with mu
 
 The user verified `りんご` → 食べ物, `ねこ` → 動物, `でんしゃ` → 乗り物, and `りんごねこ` → 食べ物+動物.
 
-## NOVA 0.5 — Short-text word-count experiment (implementation committed; tests pending)
+## NOVA 0.5 — Short-text word-count experiment (verified)
 
 Version 0.5 extends the fixed-vocabulary experiment to short text containing up to three known words:
 - `sentence_features.py` converts text into a capped word-count vector (counts 0–3).
@@ -48,9 +48,9 @@ python train_sentences.py
 python main_sentences.py
 ```
 
-Try `りんごとねこ`, `ねことでんしゃ`, and `りんご、ねこ、でんしゃ`. The tokenizer ignores particles, punctuation, and word order; this is a bag-of-words-style experiment, not full sentence or grammar understanding. Training and inference still need user verification.
+Try `りんごとねこ`, `ねことでんしゃ`, and `りんご、ねこ、でんしゃ`. The tokenizer ignores particles, punctuation, and word order; this is a bag-of-words-style experiment, not full sentence or grammar understanding. The user verified single-, two-, and three-category inputs, including `りんごねこでんしゃ` → 食べ物+動物+乗り物 (scores 0.9977, 0.9986, 0.9968).
 
-## Requirements
+## NOVA 0.6 — Japanese phrase-pattern experiment (implementation added; testing pending)\n\nVersion 0.6 adds selected verb and particle features alongside the existing fixed noun vocabulary:\n- `phrase_features.py` encodes known nouns, selected verbs (`いる`, `食べる`, `乗る`, `好き`, `鳴く`, `走る`), and particles (`が`, `を`, `に`).\n- `train_phrases.py` trains a separate model using noun-only examples and simple phrase patterns for the three categories.\n- `main_phrases.py` runs phrase classification.\n- The model is saved as `data/model_0_6.json`; earlier models are preserved.\n\nRun in Codespaces:\n\n```bash\npython train_phrases.py\npython main_phrases.py\n```\n\nTry `ねこがいる`, `りんごを食べる`, `でんしゃに乗る`, `いぬが鳴く`, `くるまが走る`, and `パンが好き`. This is still a small fixed-vocabulary pattern experiment, not general Japanese grammar or meaning understanding. Training and user testing are pending.\n\n## Requirements
 
 - Python 3.10 or newer
 - No third-party packages
@@ -81,7 +81,7 @@ NOVA/
 - 0.3: Classify a few Japanese character patterns.
 - 0.4: Add word-level features and word-category classification.
 - 0.4.1: Support multiple categories in short combinations of known words (verified).
-- 0.5: Classify short text using capped word-count features and up to three known words (testing pending).
+- 0.5: Classify short text using capped word-count features and up to three known words (verified).\n- 0.6: Experiment with simple Japanese phrase patterns using known nouns, selected verbs, and particles (implementation added; testing pending).
 - 1.0: First small conversational-AI milestone, built through incremental experiments.
 - After 1.0: Add accounts, sign-in, and per-user conversation history.
 
