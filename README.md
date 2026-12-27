@@ -1,4 +1,15 @@
-## NOVA 1.5 — Expanded-context generation (implementation committed; user tests pending)
+## NOVA 1.5 — User verification completed; sampling experiment (2026-12-27)
+
+- User ran the NOVA 1.5 unit tests and training script successfully; the trained model was saved as `data/model_1_5.json`.
+- User confirmed interactive generation with these samples:
+  - `こんにちは` → `こんにちは！今日はいい天気だね。`
+  - `ねこ` → `ねこは窓辺から外の景色を見ている。`
+  - `今日は` → `今日は昨日より少し先まで進められた。`
+  - `プログラミング` → `プログラミングを少しずつ学んでいこう。`
+- A follow-up sampling experiment at temperature 1.2 produced three greetings: two distinct readable continuations (`こんにちは！今日はいい天気だね。`, `こんにちは。新しいことを勉強したよ。`) and one malformed continuation. This is a small qualitative sample, not a controlled quality evaluation.
+- Temperature changes sampling diversity, not the model's language understanding. The experiment does not establish general Japanese comprehension.
+
+## NOVA 1.5 — Expanded-context generation (user tests and training verified; implementation committed)
 
 - Added `neural_text_corpus_15.py`, extending the 150-sentence NOVA 1.3 corpus with 40 additional Japanese sentences (190 total).
 - Added `train_text_15.py` with a six-character context, 48 hidden units, 30 epochs, and a separate model file: `data/model_1_5.json`.
