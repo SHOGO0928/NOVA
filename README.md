@@ -1,3 +1,11 @@
+## NOVA 1.6 — Dialogue-style chat prototype (implementation committed; user tests pending)
+
+- Added `dialogue_corpus_16.py` with 40 short Japanese user/NOVA exchanges.
+- Added `train_chat_16.py` (context size 6, hidden size 24, 12 epochs), saving separately to `data/model_1_6.json`.
+- Added `main_chat_16.py` for a turn-based terminal chat prototype and `test_chat_16.py` for corpus, prompt, reply extraction, and training/generation checks.
+- Run: `git pull --rebase origin main`, `python -m unittest test_chat_16.py`, `python train_chat_16.py`, then `python main_chat_16.py`.
+- This is a small character-level dialogue-continuation experiment. It does not yet understand arbitrary questions or reliably use earlier conversation turns; malformed replies are possible.
+
 ## NOVA 1.5 — User verification completed; sampling experiment (2026-12-27)
 
 - User ran the NOVA 1.5 unit tests and training script successfully; the trained model was saved as `data/model_1_5.json`.
