@@ -33,7 +33,7 @@ def main():
             print("NOVA generated:", model.generate(
                 seed=seed,
                 max_chars=40,
-                temperature=0.75,
+                temperature=1.0,
                 repeat_penalty=0.5,
                 ngram_repeat_penalty=0.7,
                 ngram_size=3,
