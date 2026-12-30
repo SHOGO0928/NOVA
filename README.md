@@ -1,3 +1,12 @@
+## NOVA 1.7 — Multi-task generation experiment (implementation committed; user tests pending)
+
+- Added `dialogue_corpus_17.py` with 40 Japanese examples spanning conversation, short writing, summarization, idea generation, and simple questions.
+- Added `train_chat_17.py` with a 24-character context and 48 hidden units, saving separately to `data/model_1_7.json`.
+- Added `main_chat_17.py` for interactive prompts such as `要約して：...`, `文章を作って：...`, and `アイデアを出して：...`.
+- Added `test_chat_17.py` for corpus coverage, prompt construction, reply extraction, and training/generation smoke tests.
+- Run: `git pull --rebase origin main`, `python -m unittest test_chat_17.py`, `python train_chat_17.py`, then `python main_chat_17.py`.
+- The longer context lets the small model use more of the prompt near the generation boundary than NOVA 1.6. This is still a tiny character-level model trained on 40 examples; it does not provide reliable semantic understanding or general-purpose AI capability. User-side tests and training are pending.
+
 ## NOVA 1.6 — Dialogue-style chat prototype (implementation committed; user tests pending)
 
 - Added `dialogue_corpus_16.py` with 40 short Japanese user/NOVA exchanges.
