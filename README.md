@@ -1,10 +1,11 @@
-## NOVA 1.8 — Web Search Preview (implementation committed; live network test pending)
+## NOVA 1.8 — API-key-free Web Search (FreeSerp integration committed; runtime regression test pending)
 
-- Added `web_search.py`, a Python-standard-library adapter for DuckDuckGo's HTML search page. It extracts result titles, snippets, and HTTP(S) source URLs, unwraps DuckDuckGo redirect links, removes duplicate/invalid URLs, and reports network/HTTP failures.
-- Added `main_chat_18.py`. Enter `検索して：キーワード` to display up to five search results; ordinary chat uses the existing NOVA 1.7 character generator when `data/model_1_7.json` exists.
-- Added `test_web_search_18.py` for offline HTML parsing, redirect URL handling, duplicate/unsafe URL filtering, and result limits.
+- Replaced DuckDuckGo HTML scraping with the FreeSerp web-search JSON endpoint. The adapter uses Python's standard library and requires no API key in the tested request flow.
+- Normalizes result titles, HTTP(S) URLs, and optional snippets; filters invalid URLs and duplicate results; handles HTTP, network, and malformed-JSON errors.
+- `main_chat_18.py` remains the interactive entry point. Enter `検索して：キーワード` to display up to five results; ordinary chat uses the existing NOVA 1.7 character generator when `data/model_1_7.json` exists.
+- Updated `test_web_search_18.py` with offline JSON parsing, snippet handling, duplicate/unsafe URL filtering, result limits, and service-error checks.
 - Run: `python -m unittest test_web_search_18.py`, then `python main_chat_18.py`.
-- Search results are untrusted external content and are displayed with their source URLs; this version does not claim that the small character model can semantically verify or synthesize web content. Live access depends on network availability and the search provider's HTML remaining compatible.
+- FreeSerp access, availability, and usage limits may change. Search results are untrusted external content and are displayed with their source URLs; NOVA does not independently verify or synthesize their claims.
 - Commits: search adapter `6010ac37ae1029e54585560a9b167505c17dd2ac`, chat runner `237c44019f054f151162d2d94140f669c4d8e38a`, tests `e2e331a1297f6800b1b77fa47bccd7263d0438c2`, parser hardening `bf27ef03eefd825eb358255911319b3c6b2cd649`.
 
 ## NOVA 1.7 — Multi-task generation experiment (implementation committed; user tests pending)
