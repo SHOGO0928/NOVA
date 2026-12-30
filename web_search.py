@@ -25,6 +25,7 @@ class _ResultParser(HTMLParser):
         attrs = dict(attrs)
         classes = set(attrs.get("class", "").split())
         if tag == "a" and "result__a" in classes:
+            self._finish_result()
             self._active = {"title": "", "url": attrs.get("href", ""), "snippet": ""}
             self._capture = "title"
             self._buffer = []
@@ -52,10 +53,16 @@ class _ResultParser(HTMLParser):
             self.results.append(self._active)
             self._active = None
 
-    def close(self):
-        super().close()
+    def _finish_result(self):
         if self._active and self._active.get("title"):
             self.results.append(self._active)
+        self._active = None
+        self._capture = None
+        self._buffer = []
+
+    def close(self):
+        super().close()
+        self._finish_result()
 
 
 def _canonical_url(raw_url):
