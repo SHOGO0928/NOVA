@@ -1,12 +1,12 @@
-## NOVA 1.8 — API-key-free Web Search (FreeSerp integration committed; runtime regression test pending)
+## NOVA 1.8 — API-key-free Web Search (FreeSerp integration runtime-verified)
 
-- Replaced DuckDuckGo HTML scraping with the FreeSerp web-search JSON endpoint. The adapter uses Python's standard library and requires no API key in the tested request flow.
+- Replaced the DuckDuckGo HTML adapter with the FreeSerp JSON web-search endpoint. The tested request flow uses Python's standard library and does not require an API key.
 - Normalizes result titles, HTTP(S) URLs, and optional snippets; filters invalid URLs and duplicate results; handles HTTP, network, and malformed-JSON errors.
-- `main_chat_18.py` remains the interactive entry point. Enter `検索して：キーワード` to display up to five results; ordinary chat uses the existing NOVA 1.7 character generator when `data/model_1_7.json` exists.
-- Updated `test_web_search_18.py` with offline JSON parsing, snippet handling, duplicate/unsafe URL filtering, result limits, and service-error checks.
-- Run: `python -m unittest test_web_search_18.py`, then `python main_chat_18.py`.
-- FreeSerp access, availability, and usage limits may change. Search results are untrusted external content and are displayed with their source URLs; NOVA does not independently verify or synthesize their claims.
-- Commits: search adapter `6010ac37ae1029e54585560a9b167505c17dd2ac`, chat runner `237c44019f054f151162d2d94140f669c4d8e38a`, tests `e2e331a1297f6800b1b77fa47bccd7263d0438c2`, parser hardening `bf27ef03eefd825eb358255911319b3c6b2cd649`.
+- `main_chat_18.py` supports `検索して：キーワード` and displays up to five search results with titles, snippets, and source URLs. Ordinary chat continues to use the existing NOVA 1.7 character generator when `data/model_1_7.json` exists.
+- User verification in Codespaces: `python -m unittest test_web_search_18.py` passed; direct `search_web('Pythonとは')` returned Japanese results; `python main_chat_18.py` successfully displayed five results for `検索して：Pythonとは` and returned to the input prompt.
+- Search results are external information and should be checked at their source. NOVA currently retrieves and displays results; it does not independently verify claims or synthesize a reliable answer from multiple pages.
+- FreeSerp availability, response format, and usage limits may change.
+- Commits: FreeSerp adapter `fde7c71229a5f642d79e7cc507657135bf4da0aa`, tests `dc5ef477e55a132854157afca110c612829871a0`, README `9681fc4a9d2597c6af8190da45048350052d5b29`.
 
 ## NOVA 1.7 — Multi-task generation experiment (implementation committed; user tests pending)
 
