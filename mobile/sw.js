@@ -1,4 +1,4 @@
-const CACHE_NAME = "nova-mobile-shell-v5";
+const CACHE_NAME = "nova-mobile-shell-v6";
 const APP_FILES = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", event => {
