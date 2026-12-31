@@ -52,6 +52,14 @@
 WebLLMのローカルAI接続テストを準備したよ。
 下の「AIを読み込む」を押すと、モデルを端末にダウンロードして起動するよ。</div>
     </section>
+    <section class="search-box">
+      <div class="search-label">WEB SEARCH · FREE SERP</div>
+      <form id="search-form">
+        <input id="search-query" maxlength="200" autocomplete="off" placeholder="ウェブ検索…" aria-label="検索キーワード">
+        <button id="search-button" type="submit">検索</button>
+      </form>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+    </section>
     <div class="composer">
       <form id="form">
         <input id="message" maxlength="2000" autocomplete="off" placeholder="メッセージを入力…" aria-label="メッセージ">
