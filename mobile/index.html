@@ -24,6 +24,10 @@
     input{min-width:0;flex:1;border:1px solid #3a4c66;border-radius:12px;padding:13px;background:#0b1220;color:white;font-size:16px}
     button{border:0;border-radius:12px;padding:0 17px;background:#4b83e6;color:white;font-weight:700;font-size:15px}
     .status{margin:10px 2px 0;color:#f0c674;font-size:12px}
+    .diagnostics{margin-top:12px;padding:11px 12px;border:1px solid #30415a;border-radius:12px;background:#0b1220}
+    .diag-title{font-size:10px;letter-spacing:.12em;color:#91a2ba;margin-bottom:7px}
+    #capabilities{font-size:12px;line-height:1.7;color:#c7d4e7}
+    .yes{color:#7dd3a7}.no{color:#f0c674}
     @media(min-width:700px){.app{min-height:100dvh}#chat{padding:24px}}
   </style>
 </head>
@@ -44,7 +48,11 @@
         <input id="message" maxlength="2000" autocomplete="off" placeholder="メッセージを入力…" aria-label="メッセージ">
         <button type="submit">送信</button>
       </form>
-      <div class="status">開発プレビュー · AI未接続（回答はまだ生成されません）</div>
+      <div class="status" id="status">開発プレビュー · AI未接続（回答はまだ生成されません）</div>
+      <section class="diagnostics" aria-label="端末のAI対応状況">
+        <div class="diag-title">DEVICE CHECK</div>
+        <div id="capabilities">端末の対応状況を確認中…</div>
+      </section>
     </div>
   </main>
   <script>
@@ -64,6 +72,17 @@
       input.value='';
       chat.lastElementChild.scrollIntoView({behavior:'smooth',block:'end'});
     });
+    const capabilityBox=document.getElementById('capabilities');
+    const checks=[
+      ['WebAssembly',typeof WebAssembly!=='undefined'],
+      ['WebGPU',!!navigator.gpu],
+      ['Service Worker','serviceWorker' in navigator],
+      ['HTTPS / secure context',window.isSecureContext]
+    ];
+    capabilityBox.innerHTML=checks.map(([name,ok])=>
+      '<div><span class="'+(ok?'yes':'no')+'">'+(ok?'対応':'未対応')+'</span> · '+name+'</div>'
+    ).join('')+'<div style="margin-top:6px;color:#91a2ba">※対応表示は実行可能性の目安。モデルの動作・速度を保証するものではありません。</div>';
+
     if('serviceWorker' in navigator){
       window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
     }
