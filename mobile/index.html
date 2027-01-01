@@ -104,19 +104,42 @@ WebLLMのローカルAI接続テストを準備したよ。
     }
 
     const capabilityBox=document.getElementById('capabilities');
+    let webgpuAdapterAvailable=false;
+    let adapterCheckFinished=false;
     const checks=[
       ['WebAssembly',typeof WebAssembly!=='undefined'],
-      ['WebGPU',!!navigator.gpu],
+      ['WebGPU API',!!navigator.gpu],
       ['Service Worker','serviceWorker' in navigator],
       ['HTTPS / secure context',window.isSecureContext]
     ];
-    capabilityBox.innerHTML=checks.map(([name,ok])=>
-      '<div><span class="'+(ok?'yes':'no')+'">'+(ok?'対応':'未対応')+'</span> · '+name+'</div>'
-    ).join('')+'<div style="margin-top:6px;color:#91a2ba">※対応表示は実行可能性の目安。モデルの動作・速度を保証するものではありません。</div>';
+    function renderCapabilities(){
+      capabilityBox.innerHTML=checks.map(([name,ok])=>
+        '<div><span class="'+(ok?'yes':'no')+'">'+(ok?'対応':'未対応')+'</span> · '+name+'</div>'
+      ).join('')+
+      '<div><span class="'+(webgpuAdapterAvailable?'yes':'no')+'">'+(adapterCheckFinished?(webgpuAdapterAvailable?'利用可能':'利用不可'):'確認中')+'</span> · WebGPU adapter</div>'+
+      '<div style="margin-top:6px;color:#91a2ba">※adapter確認はGPU初期化の前段階です。モデルの読み込み・生成成功や速度を保証しません。</div>';
+    }
+    renderCapabilities();
+    async function checkWebGPUAdapter(){
+      adapterCheckFinished=false;
+      webgpuAdapterAvailable=false;
+      renderCapabilities();
+      if(!navigator.gpu){adapterCheckFinished=true;renderCapabilities();return false;}
+      try{
+        const adapter=await navigator.gpu.requestAdapter();
+        webgpuAdapterAvailable=!!adapter;
+      }catch(error){
+        console.warn('WebGPU adapter check failed:',error);
+      }
+      adapterCheckFinished=true;
+      renderCapabilities();
+      return webgpuAdapterAvailable;
+    }
+    checkWebGPUAdapter();
 
     loadButton.addEventListener('click',async()=>{
       if(engine)return;
-      if(!window.isSecureContext||!navigator.gpu){
+      if(!window.isSecureContext||!await checkWebGPUAdapter()){
         status.textContent='このブラウザではWebGPUを利用できないため、ローカルAIを起動できません。';
         return;
       }
